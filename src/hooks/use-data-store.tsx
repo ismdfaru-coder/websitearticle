@@ -8,15 +8,30 @@ import { author } from '@/lib/data';
 interface DataStore {
   articles: Article[];
   categories: Category[];
+  getArticleById: (id: string) => Article | undefined;
   addCategory: (name: string, slug: string) => void;
   createArticle: (title: string, content: string, categoryId: string) => void;
+  updateArticle: (id: string, title: string, content: string, categoryId: string) => void;
 }
 
 const DataStoreContext = createContext<DataStore | null>(null);
 
-function useDataStoreState() {
-  const [articles, setArticles] = useState<Article[]>(initialArticles);
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
+function useDataStoreState(): DataStore {
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  useEffect(() => {
+    if (!isInitialized) {
+      setArticles(initialArticles);
+      setCategories(initialCategories);
+      setIsInitialized(true);
+    }
+  }, [isInitialized]);
+
+  const getArticleById = useCallback((id: string) => {
+    return articles.find(a => a.id === id);
+  }, [articles]);
 
   const addCategory = useCallback((name: string, slug: string) => {
     setCategories((prevCategories) => {
@@ -30,13 +45,12 @@ function useDataStoreState() {
   }, []);
 
   const createArticle = useCallback((title: string, content: string, categoryId: string) => {
+    const category = categories.find(c => c.id === categoryId);
+    if (!category) {
+        console.error("Category not found");
+        return;
+    }
     setArticles((prevArticles) => {
-        const category = categories.find(c => c.id === categoryId);
-        if (!category) {
-            console.error("Category not found");
-            return prevArticles;
-        }
-
         const newArticle: Article = {
             id: (prevArticles.length + 1).toString(),
             title,
@@ -52,12 +66,37 @@ function useDataStoreState() {
         return [newArticle, ...prevArticles];
     });
   }, [categories]);
+  
+  const updateArticle = useCallback((id: string, title: string, content: string, categoryId: string) => {
+    const category = categories.find(c => c.id === categoryId);
+    if (!category) {
+        console.error("Category not found");
+        return;
+    }
+    setArticles(prevArticles => {
+        return prevArticles.map(article => {
+            if (article.id === id) {
+                return {
+                    ...article,
+                    title,
+                    slug: title.toLowerCase().replace(/\s+/g, '-'),
+                    content,
+                    excerpt: content.substring(0, 100) + '...',
+                    category,
+                }
+            }
+            return article;
+        });
+    });
+  }, [categories]);
 
   return {
     articles,
     categories,
+    getArticleById,
     addCategory,
     createArticle,
+    updateArticle,
   };
 }
 

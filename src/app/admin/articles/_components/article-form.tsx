@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
-import { createArticle as createArticleAction } from '@/lib/actions';
+import { createArticle as formActionFunction } from '@/lib/actions';
 import {
   Card,
   CardContent,
@@ -33,31 +33,30 @@ const initialState = {
   errors: {},
 };
 
-function SubmitButton() {
+function SubmitButton({ isUpdate }: { isUpdate: boolean }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      {pending ? 'Saving...' : 'Save Article'}
+      {pending ? 'Saving...' : isUpdate ? 'Update Article' : 'Save Article'}
     </Button>
   );
 }
 
 export function ArticleForm({ article: existingArticle }: { article?: Article }) {
-  const { categories, createArticle } = useDataStore();
-  const [state, formAction] = useActionState(createArticleAction, initialState);
+  const { categories, createArticle, updateArticle } = useDataStore();
+  const [state, formAction] = useActionState(formActionFunction, initialState);
   const { toast } = useToast();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.message && state.errors) {
-      // This is an error state
       const errorMsg = Object.values(state.errors).flat().join(' ');
       if (errorMsg) {
         toast({
           variant: 'destructive',
-          title: 'Error creating article',
+          title: `Error ${existingArticle ? 'updating' : 'creating'} article`,
           description: errorMsg,
         });
       }
@@ -67,20 +66,25 @@ export function ArticleForm({ article: existingArticle }: { article?: Article })
         description: state.message,
       });
       if (state.data) {
-        createArticle(state.data.title, state.data.content, state.data.category);
-        formRef.current?.reset();
+        if(existingArticle && state.data.id) {
+          updateArticle(state.data.id, state.data.title, state.data.content, state.data.category);
+        } else {
+          createArticle(state.data.title, state.data.content, state.data.category);
+          formRef.current?.reset();
+        }
         router.push('/admin/articles');
       }
     }
-  }, [state, toast, createArticle, router]);
+  }, [state, toast, createArticle, updateArticle, router, existingArticle]);
 
   return (
     <form ref={formRef} action={formAction}>
+      {existingArticle && <input type="hidden" name="id" value={existingArticle.id} />}
       <Card>
         <CardHeader>
           <CardTitle>{existingArticle ? 'Edit Article' : 'New Article'}</CardTitle>
           <CardDescription>
-            Fill in the details for your article.
+            {existingArticle ? 'Update the details for your article.' : 'Fill in the details for your new article.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -122,7 +126,7 @@ export function ArticleForm({ article: existingArticle }: { article?: Article })
           </div>
         </CardContent>
         <CardFooter className="justify-end">
-          <SubmitButton />
+          <SubmitButton isUpdate={!!existingArticle} />
         </CardFooter>
       </Card>
     </form>

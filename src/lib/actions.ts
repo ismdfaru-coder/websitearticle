@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { optimizeContentBlocks, type OptimizeContentBlocksInput } from '@/ai/flows/optimize-content-blocks';
 
 const articleSchema = z.object({
+  id: z.string().optional(),
   title: z.string().min(1, 'Title is required.'),
   content: z.string().min(1, 'Content is required.'),
   category: z.string().min(1, 'Category is required.'),
@@ -13,6 +14,7 @@ const articleSchema = z.object({
 export async function createArticle(prevState: any, formData: FormData) {
   try {
     const validatedFields = articleSchema.safeParse({
+      id: formData.get('id') || undefined,
       title: formData.get('title'),
       content: formData.get('content'),
       category: formData.get('category'),
@@ -24,11 +26,16 @@ export async function createArticle(prevState: any, formData: FormData) {
         errors: validatedFields.error.flatten().fieldErrors,
       };
     }
+    
+    const isUpdate = !!validatedFields.data.id;
 
     revalidatePath('/admin/articles');
-    return { message: 'Article created successfully.', data: validatedFields.data };
+    return { 
+        message: `Article ${isUpdate ? 'updated' : 'created'} successfully.`, 
+        data: validatedFields.data 
+    };
   } catch (e) {
-    return { message: 'Failed to create article.', errors: { server: 'An unexpected error occurred.' } };
+    return { message: `Failed to ${prevState.id ? 'update' : 'create'} article.`, errors: { server: 'An unexpected error occurred.' } };
   }
 }
 
