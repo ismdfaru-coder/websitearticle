@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { manageCategory } from '@/lib/actions';
 import type { Category } from '@/lib/types';
 import {
@@ -23,7 +24,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Edit, Loader2, Trash2 } from 'lucide-react';
-import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const initialState = {
@@ -42,7 +42,7 @@ function SubmitButton() {
 }
 
 export function CategoryManager({ categories }: { categories: Category[] }) {
-    const [state, formAction] = useFormState(manageCategory, initialState);
+    const [state, formAction] = useActionState(manageCategory, initialState);
     const { toast } = useToast();
 
     useEffect(() => {

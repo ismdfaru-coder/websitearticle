@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { createArticle } from '@/lib/actions';
 import {
   Card,
@@ -22,7 +23,6 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { categories } from '@/lib/data';
-import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Article } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
@@ -43,7 +43,7 @@ function SubmitButton() {
 }
 
 export function ArticleForm({ article }: { article?: Article }) {
-  const [state, formAction] = useFormState(createArticle, initialState);
+  const [state, formAction] = useActionState(createArticle, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
