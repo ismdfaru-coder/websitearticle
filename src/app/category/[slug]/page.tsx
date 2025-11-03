@@ -1,23 +1,30 @@
-import { notFound } from 'next/navigation';
-import { articles, categories } from '@/lib/data';
+'use client';
+
+import { useParams, notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ArticleCard } from '@/components/article-card';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 
-export async function generateStaticParams() {
-  return categories.map((category) => ({
-    slug: category.slug,
-  }));
-}
+export default function CategoryPage() {
+  const params = useParams();
+  const { articles, categories } = useDataStore();
+  const slug = typeof params.slug === 'string' ? params.slug : '';
 
-export default function CategoryPage({ params }: { params: { slug: string } }) {
-  const category = categories.find((c) => c.slug === params.slug);
+  const category = categories.find((c) => c.slug === slug);
+  
   if (!category) {
-    notFound();
+    // To handle race condition where categories might not be loaded yet.
+     setTimeout(() => {
+        if (!categories.find((c) => c.slug === slug)) {
+            notFound();
+        }
+    }, 100);
+    return <div>Loading category...</div>;
   }
 
   const categoryArticles = articles.filter(
-    (a) => a.category.slug === params.slug
+    (a) => a.category.slug === slug
   );
 
   return (

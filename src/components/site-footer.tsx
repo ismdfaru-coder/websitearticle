@@ -1,8 +1,12 @@
+'use client';
+
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import { categories } from '@/lib/data';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 
 export function SiteFooter() {
+  const { categories } = useDataStore();
+
   return (
     <footer className="border-t bg-card">
       <div className="container py-12">

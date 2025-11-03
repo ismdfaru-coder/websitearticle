@@ -1,22 +1,27 @@
-import { notFound } from 'next/navigation';
+'use client';
+
+import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
-import { articles } from '@/lib/data';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 
-export async function generateStaticParams() {
-  return articles.map((article) => ({
-    slug: article.slug,
-  }));
-}
-
-export default function ArticlePage({ params }: { params: { slug: string } }) {
-  const article = articles.find((a) => a.slug === params.slug);
+export default function ArticlePage() {
+  const params = useParams();
+  const { articles } = useDataStore();
+  const slug = typeof params.slug === 'string' ? params.slug : '';
+  const article = articles.find((a) => a.slug === slug);
 
   if (!article) {
-    notFound();
+    // Check again after a delay in case data store is not initialized yet
+    setTimeout(() => {
+        if (!articles.find((a) => a.slug === slug)) {
+            notFound();
+        }
+    }, 100);
+    return <div>Loading article...</div>;
   }
   
   const readingTime = Math.ceil(article.content.split(' ').length / 200);

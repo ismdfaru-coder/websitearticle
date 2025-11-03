@@ -1,13 +1,16 @@
+'use client';
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ArticleCard } from "@/components/article-card";
-import { articles, categories } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { useDataStore } from "@/hooks/use-data-store.tsx";
 
 export default function Home() {
+  const { articles } = useDataStore();
   const featuredArticle = articles.find(a => a.featured);
   const latestArticles = articles.filter(a => !a.featured).slice(0, 6);
 
