@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, createContext, useContext } from 'react';
+import { useState, useCallback, createContext, useContext, useEffect } from 'react';
 import type { Article, Category } from '@/lib/types';
 import { articles as initialArticles, categories as initialCategories } from '@/lib/data';
 import { author } from '@/lib/data';
@@ -14,7 +14,7 @@ interface DataStore {
 
 const DataStoreContext = createContext<DataStore | null>(null);
 
-export function DataStoreProvider({ children }: { children: React.ReactNode }) {
+function useDataStoreState() {
   const [articles, setArticles] = useState<Article[]>(initialArticles);
   const [categories, setCategories] = useState<Category[]>(initialCategories);
 
@@ -53,13 +53,17 @@ export function DataStoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, [categories]);
 
-  const store = {
+  return {
     articles,
     categories,
     addCategory,
     createArticle,
   };
+}
 
+
+export function DataStoreProvider({ children }: { children: React.ReactNode }) {
+  const store = useDataStoreState();
   return (
     <DataStoreContext.Provider value={store}>
       {children}
