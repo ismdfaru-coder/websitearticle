@@ -1,10 +1,14 @@
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { ArticleTable } from './_components/article-table';
-import { articles } from '@/lib/data';
+import { useDataStore } from '@/hooks/use-data-store';
 
 export default function AdminArticlesPage() {
+  const { articles } = useDataStore();
+  
   return (
     <main className="p-4 md:p-8">
       <div className="flex items-center justify-between">

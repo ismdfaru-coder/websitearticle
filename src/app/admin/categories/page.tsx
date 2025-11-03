@@ -1,5 +1,4 @@
 import { CategoryManager } from './_components/category-manager';
-import { categories } from '@/lib/data';
 
 export default function AdminCategoriesPage() {
   return (
@@ -10,7 +9,7 @@ export default function AdminCategoriesPage() {
       </p>
 
       <div className="mt-8 max-w-4xl mx-auto">
-        <CategoryManager categories={categories} />
+        <CategoryManager />
       </div>
     </main>
   );

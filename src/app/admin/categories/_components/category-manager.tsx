@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import { manageCategory } from '@/lib/actions';
 import type { Category } from '@/lib/types';
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/table';
 import { Edit, Loader2, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useDataStore } from '@/hooks/use-data-store';
 
 const initialState = {
   message: '',
@@ -41,20 +42,35 @@ function SubmitButton() {
     )
 }
 
-export function CategoryManager({ categories }: { categories: Category[] }) {
+export function CategoryManager() {
+    const { categories, addCategory } = useDataStore();
     const [state, formAction] = useActionState(manageCategory, initialState);
     const { toast } = useToast();
+    const formRef = useRef<HTMLFormElement>(null);
 
     useEffect(() => {
-        if(state?.message) {
+        if(state?.message && !state.errors) {
             toast({ title: "Success", description: state.message });
+            if (state.data) {
+              addCategory(state.data.name, state.data.slug);
+              formRef.current?.reset();
+            }
+        } else if (state?.errors) {
+            const errorMsg = Object.values(state.errors).flat().join(' ');
+            if (errorMsg) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error adding category',
+                    description: errorMsg,
+                });
+            }
         }
-    }, [state, toast]);
+    }, [state, toast, addCategory]);
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div>
-        <form action={formAction}>
+        <form ref={formRef} action={formAction}>
           <Card>
             <CardHeader>
               <CardTitle>Add New Category</CardTitle>
@@ -65,11 +81,11 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Category Name</Label>
-                <Input id="name" name="name" placeholder="e.g., Technology" />
+                <Input id="name" name="name" placeholder="e.g., Technology" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="slug">Category Slug</Label>
-                <Input id="slug" name="slug" placeholder="e.g., technology" />
+                <Input id="slug" name="slug" placeholder="e.g., technology" required />
               </div>
             </CardContent>
             <CardFooter>

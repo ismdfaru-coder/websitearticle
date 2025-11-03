@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Card,
   CardContent,
@@ -6,11 +8,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { articles, categories } from "@/lib/data";
 import { Folder, Newspaper, PlusCircle, Wand2 } from "lucide-react";
 import Link from "next/link";
+import { useDataStore } from "@/hooks/use-data-store";
 
 export default function AdminDashboard() {
+  const { articles, categories } = useDataStore();
   const totalArticles = articles.length;
   const totalCategories = categories.length;
 

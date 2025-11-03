@@ -28,13 +28,12 @@ export async function createArticle(prevState: any, formData: FormData) {
       };
     }
     
-    console.log('Creating article:', validatedFields.data);
     await sleep(1000); // Simulate network latency
 
     revalidatePath('/admin/articles');
-    return { message: 'Article created successfully.' };
+    return { message: 'Article created successfully.', data: validatedFields.data };
   } catch (e) {
-    return { message: 'Failed to create article.' };
+    return { message: 'Failed to create article.', errors: { server: 'An unexpected error occurred.' } };
   }
 }
 
@@ -57,13 +56,12 @@ export async function manageCategory(prevState: any, formData: FormData) {
             };
         }
 
-        console.log("Managing category:", validatedFields.data);
         await sleep(500);
 
         revalidatePath('/admin/categories');
-        return { message: "Category added/updated successfully." };
+        return { message: "Category added successfully.", data: validatedFields.data };
     } catch(e) {
-        return { message: "Failed to manage category." };
+        return { message: "Failed to manage category.", errors: { server: 'An unexpected error occurred.' } };
     }
 }
 

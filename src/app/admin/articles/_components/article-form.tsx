@@ -1,8 +1,8 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
-import { createArticle } from '@/lib/actions';
+import { createArticle as createArticleAction } from '@/lib/actions';
 import {
   Card,
   CardContent,
@@ -22,10 +22,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { categories } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import type { Article } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { useDataStore } from '@/hooks/use-data-store';
+import { useRouter } from 'next/navigation';
 
 const initialState = {
   message: '',
@@ -42,34 +43,42 @@ function SubmitButton() {
   );
 }
 
-export function ArticleForm({ article }: { article?: Article }) {
-  const [state, formAction] = useActionState(createArticle, initialState);
+export function ArticleForm({ article: existingArticle }: { article?: Article }) {
+  const { categories, createArticle } = useDataStore();
+  const [state, formAction] = useActionState(createArticleAction, initialState);
   const { toast } = useToast();
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.message && state.errors) {
-        // This is an error state
-        const errorMsg = Object.values(state.errors).flat().join(' ');
-        if(errorMsg) {
-            toast({
-                variant: 'destructive',
-                title: 'Error creating article',
-                description: errorMsg,
-            });
-        }
-    } else if (state.message) {
+      // This is an error state
+      const errorMsg = Object.values(state.errors).flat().join(' ');
+      if (errorMsg) {
+        toast({
+          variant: 'destructive',
+          title: 'Error creating article',
+          description: errorMsg,
+        });
+      }
+    } else if (state.message && !state.errors) {
       toast({
         title: 'Success',
         description: state.message,
       });
+      if (state.data) {
+        createArticle(state.data.title, state.data.content, state.data.category);
+        formRef.current?.reset();
+        router.push('/admin/articles');
+      }
     }
-  }, [state, toast]);
+  }, [state, toast, createArticle, router]);
 
   return (
-    <form action={formAction}>
+    <form ref={formRef} action={formAction}>
       <Card>
         <CardHeader>
-          <CardTitle>{article ? 'Edit Article' : 'New Article'}</CardTitle>
+          <CardTitle>{existingArticle ? 'Edit Article' : 'New Article'}</CardTitle>
           <CardDescription>
             Fill in the details for your article.
           </CardDescription>
@@ -81,7 +90,7 @@ export function ArticleForm({ article }: { article?: Article }) {
               id="title"
               name="title"
               placeholder="Your article title"
-              defaultValue={article?.title}
+              defaultValue={existingArticle?.title}
               required
             />
           </div>
@@ -92,13 +101,13 @@ export function ArticleForm({ article }: { article?: Article }) {
               name="content"
               placeholder="Write your article here..."
               className="min-h-[300px]"
-              defaultValue={article?.content}
+              defaultValue={existingArticle?.content}
               required
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="category">Category</Label>
-            <Select name="category" defaultValue={article?.category.id}>
+            <Select name="category" defaultValue={existingArticle?.category.id}>
               <SelectTrigger id="category">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
