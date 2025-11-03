@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { Article } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
-import { useDataStore } from '@/hooks/use-data-store';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 import { useRouter } from 'next/navigation';
 
 const initialState = {

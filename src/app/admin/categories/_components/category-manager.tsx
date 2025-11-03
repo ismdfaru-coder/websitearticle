@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/table';
 import { Edit, Loader2, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useDataStore } from '@/hooks/use-data-store';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 
 const initialState = {
   message: '',

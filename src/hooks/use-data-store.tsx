@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, createContext, useContext } from 'react';
+import { useState, useCallback, createContext, useContext } from 'react';
 import type { Article, Category } from '@/lib/types';
 import { articles as initialArticles, categories as initialCategories } from '@/lib/data';
 import { author } from '@/lib/data';
@@ -43,7 +43,7 @@ export function DataStoreProvider({ children }: { children: React.ReactNode }) {
             slug: title.toLowerCase().replace(/\s+/g, '-'),
             excerpt: content.substring(0, 100) + '...',
             content,
-            imageUrl: 'https://picsum.photos/seed/new-article/1200/800',
+            imageUrl: `https://picsum.photos/seed/${Math.random()}/1200/800`,
             imageHint: 'new article',
             category,
             author,

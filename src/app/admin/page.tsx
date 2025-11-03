@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Folder, Newspaper, PlusCircle, Wand2 } from "lucide-react";
 import Link from "next/link";
-import { useDataStore } from "@/hooks/use-data-store";
+import { useDataStore } from "@/hooks/use-data-store.tsx";
 
 export default function AdminDashboard() {
   const { articles, categories } = useDataStore();

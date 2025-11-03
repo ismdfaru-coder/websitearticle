@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import { ArticleTable } from './_components/article-table';
-import { useDataStore } from '@/hooks/use-data-store';
+import { useDataStore } from '@/hooks/use-data-store.tsx';
 
 export default function AdminArticlesPage() {
   const { articles } = useDataStore();

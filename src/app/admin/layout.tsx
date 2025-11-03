@@ -12,7 +12,7 @@ import {
 import { Logo } from "@/components/icons";
 import Link from "next/link";
 import { LayoutDashboard, Newspaper, Folder, Wand2, Home } from "lucide-react";
-import { DataStoreProvider } from "@/hooks/use-data-store";
+import { DataStoreProvider } from "@/hooks/use-data-store.tsx";
 
 export default function AdminLayout({
   children,
