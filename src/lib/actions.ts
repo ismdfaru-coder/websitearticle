@@ -4,9 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { optimizeContentBlocks, type OptimizeContentBlocksInput } from '@/ai/flows/optimize-content-blocks';
 
-// Mock function to simulate saving data
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-
 const articleSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
   content: z.string().min(1, 'Content is required.'),
@@ -27,8 +24,6 @@ export async function createArticle(prevState: any, formData: FormData) {
         errors: validatedFields.error.flatten().fieldErrors,
       };
     }
-    
-    await sleep(1000); // Simulate network latency
 
     revalidatePath('/admin/articles');
     return { message: 'Article created successfully.', data: validatedFields.data };
@@ -55,8 +50,6 @@ export async function manageCategory(prevState: any, formData: FormData) {
                 errors: validatedFields.error.flatten().fieldErrors,
             };
         }
-
-        await sleep(500);
 
         revalidatePath('/admin/categories');
         return { message: "Category added successfully.", data: validatedFields.data };
