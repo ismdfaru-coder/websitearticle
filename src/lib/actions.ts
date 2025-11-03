@@ -9,6 +9,7 @@ const articleSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
   content: z.string().min(1, 'Content is required.'),
   category: z.string().min(1, 'Category is required.'),
+  featured: z.boolean(),
 });
 
 export async function createArticle(prevState: any, formData: FormData) {
@@ -18,6 +19,7 @@ export async function createArticle(prevState: any, formData: FormData) {
       title: formData.get('title'),
       content: formData.get('content'),
       category: formData.get('category'),
+      featured: formData.get('featured') === 'on',
     });
 
     if (!validatedFields.success) {
@@ -30,6 +32,7 @@ export async function createArticle(prevState: any, formData: FormData) {
     const isUpdate = !!validatedFields.data.id;
 
     revalidatePath('/admin/articles');
+    revalidatePath('/'); // Revalidate home page for featured article
     return { 
         message: `Article ${isUpdate ? 'updated' : 'created'} successfully.`, 
         data: validatedFields.data 

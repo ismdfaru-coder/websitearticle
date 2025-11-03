@@ -10,8 +10,8 @@ interface DataStore {
   categories: Category[];
   getArticleById: (id: string) => Article | undefined;
   addCategory: (name: string, slug: string) => void;
-  createArticle: (title: string, content: string, categoryId: string) => void;
-  updateArticle: (id: string, title: string, content: string, categoryId: string) => void;
+  createArticle: (title: string, content: string, categoryId: string, featured: boolean) => void;
+  updateArticle: (id: string, title: string, content: string, categoryId: string, featured: boolean) => void;
 }
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -22,6 +22,9 @@ function useDataStoreState(): DataStore {
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
+    // This effect runs once on the client after the initial render.
+    // This is to avoid hydration mismatch errors by ensuring server and client
+    // render the same initial UI, and then the client updates the state.
     if (!isInitialized) {
       setArticles(initialArticles);
       setCategories(initialCategories);
@@ -44,13 +47,18 @@ function useDataStoreState(): DataStore {
     });
   }, []);
 
-  const createArticle = useCallback((title: string, content: string, categoryId: string) => {
+  const createArticle = useCallback((title: string, content: string, categoryId: string, featured: boolean) => {
     const category = categories.find(c => c.id === categoryId);
     if (!category) {
         console.error("Category not found");
         return;
     }
     setArticles((prevArticles) => {
+        let newArticles = [...prevArticles];
+        if (featured) {
+            newArticles = newArticles.map(a => ({...a, featured: false}));
+        }
+
         const newArticle: Article = {
             id: (prevArticles.length + 1).toString(),
             title,
@@ -62,19 +70,26 @@ function useDataStoreState(): DataStore {
             category,
             author,
             publishedAt: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+            featured,
         };
-        return [newArticle, ...prevArticles];
+        return [newArticle, ...newArticles.filter(a => a.id !== newArticle.id)];
     });
   }, [categories]);
   
-  const updateArticle = useCallback((id: string, title: string, content: string, categoryId: string) => {
+  const updateArticle = useCallback((id: string, title: string, content: string, categoryId: string, featured: boolean) => {
     const category = categories.find(c => c.id === categoryId);
     if (!category) {
         console.error("Category not found");
         return;
     }
     setArticles(prevArticles => {
-        return prevArticles.map(article => {
+        let newArticles = [...prevArticles];
+        // If this article is being featured, un-feature all others
+        if (featured) {
+            newArticles = newArticles.map(a => (a.id !== id ? {...a, featured: false} : a));
+        }
+
+        return newArticles.map(article => {
             if (article.id === id) {
                 return {
                     ...article,
@@ -83,6 +98,7 @@ function useDataStoreState(): DataStore {
                     content,
                     excerpt: content.substring(0, 100) + '...',
                     category,
+                    featured,
                 }
             }
             return article;

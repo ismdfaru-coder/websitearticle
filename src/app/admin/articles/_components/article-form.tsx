@@ -27,6 +27,7 @@ import type { Article } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 import { useDataStore } from '@/hooks/use-data-store.tsx';
 import { useRouter } from 'next/navigation';
+import { Switch } from '@/components/ui/switch';
 
 const initialState = {
   message: '',
@@ -60,20 +61,19 @@ export function ArticleForm({ article: existingArticle }: { article?: Article })
           description: errorMsg,
         });
       }
-    } else if (state.message && !state.errors) {
+    } else if (state.message && !state.errors && state.data) {
       toast({
         title: 'Success',
         description: state.message,
       });
-      if (state.data) {
-        if(existingArticle && state.data.id) {
-          updateArticle(state.data.id, state.data.title, state.data.content, state.data.category);
-        } else {
-          createArticle(state.data.title, state.data.content, state.data.category);
-          formRef.current?.reset();
-        }
-        router.push('/admin/articles');
+      const { id, title, content, category, featured } = state.data;
+      if(existingArticle && id) {
+        updateArticle(id, title, content, category, featured);
+      } else {
+        createArticle(title, content, category, featured);
+        formRef.current?.reset();
       }
+      router.push('/admin/articles');
     }
   }, [state, toast, createArticle, updateArticle, router, existingArticle]);
 
@@ -109,20 +109,35 @@ export function ArticleForm({ article: existingArticle }: { article?: Article })
               required
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
-            <Select name="category" defaultValue={existingArticle?.category.id}>
-              <SelectTrigger id="category">
-                <SelectValue placeholder="Select a category" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Select name="category" defaultValue={existingArticle?.category.id}>
+                <SelectTrigger id="category">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="featured">Featured Article</Label>
+                <div className="flex items-center space-x-2 h-10">
+                    <Switch 
+                        id="featured" 
+                        name="featured" 
+                        defaultChecked={existingArticle?.featured}
+                    />
+                    <Label htmlFor="featured" className="text-sm font-normal text-muted-foreground">
+                        Set this article as the main featured article on the homepage.
+                    </Label>
+                </div>
+            </div>
           </div>
         </CardContent>
         <CardFooter className="justify-end">
